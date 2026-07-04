@@ -102,10 +102,9 @@ class LoginView extends GetView<LoginController> {
                               ),
                               SizedBox(width: 10),
                               GestureDetector(
-                                // onTap: () => Get.offAllNamed("/register"),
                                 onTap: () => Get.offAllNamed("/register"),
                                 child: const Text(
-                                  "S\'inscrire",
+                                  "S'inscrire",
                                   style: TextStyle(
                                     color: MyAppColors.Primary,
                                     fontWeight: FontWeight.bold,

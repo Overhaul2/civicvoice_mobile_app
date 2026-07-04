@@ -13,6 +13,7 @@ abstract class Routes{
 
   static const vote = '/vote';
   static const engagement = '/eng';
+  static const engagementDetail = '/engagement-detail';
 
 
 }

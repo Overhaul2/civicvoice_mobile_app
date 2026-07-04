@@ -1,13 +1,19 @@
+import 'package:civic_voice/core/utils/app_color.dart';
+import 'package:civic_voice/core/utils/app_loader.dart';
+import 'package:civic_voice/data/models/user.register.model.dart';
+import 'package:civic_voice/data/providers/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class RegisterController extends GetxController {
+  final AuthProvider _authProvider = Get.find<AuthProvider>();
+
   final registerFormKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final ninaController = TextEditingController();
   final passwordController = TextEditingController();
   var isLoading = false.obs;
-  var isFormValid = false.obs;  
+  var isFormValid = false.obs;
 
   void validateForm() {
     isFormValid(registerFormKey.currentState?.validate() ?? false);
@@ -35,29 +41,71 @@ class RegisterController extends GetxController {
     }
   }
 
-void register() async {
-    if (registerFormKey.currentState!.validate()) {
-      try {
+  void register() async {
+    // Vérification du formulaire
+    if (!registerFormKey.currentState!.validate()) return;
+
+    try {
+      isLoading(true);
+      AppLoader.show();
+
+      final userModel = UserRegisterModel(
+        email: emailController.text.trim().toLowerCase(),
+        password: passwordController.text,
+        phoneNumber: emailController.text.trim(),
+        idCardNumber: ninaController.text.trim().toUpperCase(),
+      );
+
+      final response = await _authProvider.register(userModel);
+      AppLoader.hide();
+      // Gestion de la réponse
+      if (response.status.isOk) {
         Get.snackbar(
           "Succès",
-          "Inscription réussie",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
+          "Votre compte a été créé avec succès !",
+          backgroundColor: MyAppColors.Success,
+          colorText: MyAppColors.TextWhite,
         );
-        Get.offAllNamed("/home");
-      } catch (error) {
-        isLoading(false);
-        Get.snackbar(
-          "Erreur",
-          "Échec de l'inscription",
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
+         // Petite attente UX
+      await Future.delayed(
+        const Duration(milliseconds: 500),
+      );
+
+      Get.offAllNamed("/login");
+      } else {
+        _showErrorSnackbar(response);
       }
+    } catch (error) {
+      // Erreur technique (ex: Coupure internet, Timeout)
+      // print("Erreur critique Register: $error");
+      Get.snackbar(
+        "Erreur Réseau",
+        "Impossible de joindre le serveur. Vérifiez votre connexion.",
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+      );
+    } finally {
+      AppLoader.hide();
+      isLoading(false);
     }
-  } 
+  }
+
+  // Fonction utilitaire pour éviter de polluer la méthode principale
+  void _showErrorSnackbar(Response response) {
+    String message =
+        response.body?['message'] ??
+        "Échec de l'inscription (${response.statusCode})";
+
+    Get.snackbar(
+      "Erreur",
+      message,
+      backgroundColor: MyAppColors.Error,
+      colorText: MyAppColors.TextWhite,
+      snackPosition: SnackPosition.TOP,
+      icon: const Icon(Icons.warning, color: Colors.white),
+    );
+  }
+
   // Validateur Mot de Passe (Maj, Min, Nombre, 8 caract.)
   String? validatePassword(String? value) {
     if (value == null || value.isEmpty) return 'Mot de passe obligatoire';

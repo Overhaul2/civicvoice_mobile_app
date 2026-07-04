@@ -96,7 +96,7 @@ class RegisterView extends GetView<RegisterController> {
                                     : null,
                                 style: ElevatedButton.styleFrom(
                                   // Optionnel : Forcer une couleur grise quand désactivé
-                                  disabledBackgroundColor: Colors.grey.shade300,
+                                  disabledBackgroundColor: MyAppColors.Grey,
                                 ),
                                 child: controller.isLoading.value
                                     ? const CircularProgressIndicator()
